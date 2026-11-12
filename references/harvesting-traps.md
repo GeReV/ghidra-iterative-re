@@ -3586,3 +3586,23 @@ artifact and read as a content change -- sort by the full row, and compare multi
 a rule that reads a tool's PROPOSAL column as its witness loses the witness the moment the proposal is adopted (the
 tool stops proposing what the layout now states) -- key on the measured property, or on proposal OR agreement.
 Origin: re-metal-fatigue §601, §604.
+
+## A producer whose committed output carries a LATER CORRECTION is not regenerable by re-running it
+
+A backlog item said a ledger was "stale"; its producer was re-run over the full history and the output looked
+healthier (29,814 rows against 27,862). But the committed file had been re-spelled after two class renames by a
+separate tool, and a fresh run re-derived every row under the program's spelling AT EACH VERSION: a class had 24
+"ours" rows committed and none before the rename regenerated. A downstream harvester suppresses our own types by that
+ledger, so 212 signatures resurfaced our own types as evidence; only the stability canary saw it. Before replacing a
+committed artifact with a fresh run, ask whether anything has ever EDITED the committed copy (a rekey, an
+adjudication, a merge, a hand repair). If so, either the producer applies the correction itself, or the fresh output
+is compared against the corrected file before it may replace it. Origin: re-metal-fatigue §649.
+
+## A placeholder pattern needs the placeholder's own tail, never `\w*`
+
+A rule that recognises an analyst's or tool's placeholder names (`pad`, `reserved`, `unk`, `field_`) with a free tail
+-- `pad\w*`, case-insensitive -- also matches a real name that merely starts with the word. Measured twice in one
+project: `reserved\w*` swallowed `ReservedFireHandle`, and months later `pad\w*` swallowed `PadState` the round it was
+applied, so a coverage measure refused its whole emit. Spell the tail as the placeholder's own shape (digits, hex, an
+offset), and keep a list of real-name exemplars that start with a placeholder word as negative tests -- every new one
+found goes into it. Origin: re-metal-fatigue §533, §650.

@@ -887,6 +887,11 @@ for the very check being retired, so that check had been undemonstrated for exac
   than delete it.
 - **A selftest nothing runs is the same shape as a gate nothing runs.** Either the consumer's gate runs it
   or its count is pinned somewhere a gate reads.
+- **An arm ANCHORED on a named open item breaks the round that closes it.** Measured: four pins used the
+  very cells a naming round then named as their standing examples; each was right, and progress made each
+  unfireable or red. Give such an anchor its "closed later" branch from the start, plus a non-vacuity count,
+  and move a calibration anchor to an item that is still open -- re-showing the poison firing there.
+  Origin: re-metal-fatigue §650.
 
 ## A control population is built by SUBTRACTING the treatment, not by listing sources
 
@@ -3271,3 +3276,22 @@ unreachable". Pick a poison's bound OUTSIDE the value's range (here 1.01 for a r
 so improving the program can never defuse it. The same applies to any poison phrased as an extreme value: ask what the
 value's ceiling is, not what today's value is.
 Origin: re-metal-fatigue §615.
+
+## A version window must be measured against how each ledger STAMPS a write
+
+A check that looks for ledger rows "written since the plan was made" picks a window over version stamps, and the
+stamp convention decides whether the window can see the write at all. Measured: a re-stamp guard searched the
+half-open window (FROM, TO] while the appliers it guarded stamped each row with the version BEFORE their write (the
+apply that moved v463 -> v464 stamped 463) -- so the window measured 0 rows for exactly the apply it existed to
+catch, and printed that as a clean check. Measure each ledger's convention before writing the window; when they
+differ, the inclusive window is the safe default (a stray early stamp can only cause a refusal), and pin it with a
+poison that plants a row at the boundary. Origin: re-metal-fatigue §649.
+
+## A re-assert compares the program with the PLAN, not with what the script wrote
+
+A read-back that checks "the program now holds what I wrote" passes when the write silently became something else.
+Measured: an applier's dry run printed `int __thiscall F(BuildQueue * this, ...)` for three free functions; the write
+kept `void * this` (Ghidra derives a free `__thiscall` function's `this` from its namespace, not from the parameter
+you set), and the read-back compared the program with the object it had just set, so it passed. The quality gate
+then still failed the three on `void *this`. Re-assert against the plan row -- the decision -- and treat any write API
+that can substitute a value as one that will. Origin: re-metal-fatigue §649.

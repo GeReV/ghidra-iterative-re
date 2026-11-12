@@ -1357,3 +1357,30 @@ the OLD variable's unit (`cursor + 0x13` was 0x13 dwords = one 0x4c-byte record;
 records). A token-based quality metric counts the function as typed C. Read the arithmetic of every typed pointer, not
 only its spelling; the byte form the decompiler writes when it knows (`(T)((int)c + 0x171)`) is correct. Origin:
 re-metal-fatigue §647 (13 cursors in 8 functions reverted).
+
+## Every COPY of a signature is a write you owe again: slot definitions, overrides, and their ledgers
+
+Applying a function signature does not reach the places that hold a copy of it. Two copies matter for virtual calls:
+the vtable slot's `FunctionDefinition` (built from the target once, e.g. with `FunctionDefinitionDataType(f, false)`)
+and any call-site override (`writeOverride` stores a copy in `/auto_proto`). A virtual call's C reads the DEFINITION,
+so a retyped target changes nothing at its callers until the definition is rebuilt. Measured: the project had a
+rebuild step, run per signature round -- and it was skipped in 22 of them: 68 single-target definitions disagreed by
+TYPE with their targets, invisible because the slot gate checked only cleanup and arity. Rebuilding them (94
+definitions over 201 slots) then made 8 call-site overrides stale (copies of the old definitions) and failed two
+ledger gates that graded EVERY row of the old prototypes.
+
+- **Make the rebuild part of the signature write**, or gate its absence: the join is "single-target slot definition
+  whose argument / return types differ from its target's signature".
+- **A rebuild copies the source's GAPS too.** Rebuilding wholesale from the target replaced ~20 decided `void` /
+  4-byte returns with the target's never-decided 1-byte `undefined`. Decide per field which side is evidence: keep
+  the definition's return when `Undefined.isUndefined(target return)`.
+- **Give every ledgered copy a refresh route when the copy is first made.** A ledger that grades every row can only
+  be satisfied by editing history once a later round legitimately changes the copied value; fold it last-row-wins per
+  key and have the refreshing applier append. Then sweep every READER of that ledger: one that derives OWNERSHIP from
+  "the last row" (is this override the census's own, or another round's?) read the refresh row as a takeover. A
+  later row naming the same source definition is a refresh, not a new owner.
+- Re-writing an override: `DataTypeSymbol.writeSymbol(..., clearold=true)` deletes old `prt` labels only OUTSIDE the
+  function's override namespace (`if (space.equals(sym.getParentNamespace())) continue;`), so a second
+  `writeOverride` at the same call leaves two labels. Delete the existing override label first.
+
+Origin: re-metal-fatigue §651.
