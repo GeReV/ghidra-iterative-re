@@ -983,3 +983,16 @@ a weak kind by its rows, not globally**: a pin costs one set and keeps the next 
 never chose. The structural limits that ride with such a kind (it can only support the lower tier; it alone never
 decides) are necessary and not sufficient -- they bound how strong one row can be, not how many rows the kind reaches.
 Origin: re-metal-fatigue §613.
+
+
+## A TYPE THE ANALYZER BORROWED FROM AN API PARAMETER IS NOT EVIDENCE -- check that anything LOADS the cell
+
+Passing a global's ADDRESS to `OutputDebugStringA(LPCSTR)` is enough for the analyzer to type the global `LPCSTR`, and to
+label it after the parameter (`lpOutputString_<address>`, here at the USER_DEFINED tier with no record of who chose it).
+The global was a 1024-byte `vsprintf` target. In a decompiler the wrong type reads as harmless; in anything that lays
+memory out from the recovered types -- a source rebuild, a generated header -- the 4-byte type is 4 bytes of storage, and
+the program's own text overwrote the four globals after it. The witness that the "pointer" is not one costs a join: the
+address is TAKEN and never LOADED (every access width 0). **A type with no load behind it has no witness; a global whose
+address code passes as a string or copy destination is a buffer, whatever its first API caller suggested.** Swept as a
+pattern it was one of 13, the other 12 left `undefinedN`. And an `<word>_<own address>` label is a generated placeholder
+whatever tier it carries -- four more of that shape sat in the C runtime's data. Origin: re-metal-fatigue §677.

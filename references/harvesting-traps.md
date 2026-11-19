@@ -3606,3 +3606,12 @@ project: `reserved\w*` swallowed `ReservedFireHandle`, and months later `pad\w*`
 applied, so a coverage measure refused its whole emit. Spell the tail as the placeholder's own shape (digits, hex, an
 offset), and keep a list of real-name exemplars that start with a placeholder word as negative tests -- every new one
 found goes into it. Origin: re-metal-fatigue §533, §650.
+
+## A "next object" bound read from a FILTERED population is a false bound
+
+The room a datum has is the distance to the next thing the program places after it -- and a census filtered to the
+game's own globals does not contain the next thing when that is library data. Measured: a buffer looked 0x2720 bytes
+long against two game-only censuses; the live listing's reference destinations put the C runtime's heap variables
+0x400 bytes on. Bound a datum by every referenced address and data unit in the program (code AND data references --
+the code-reference censuses cannot see a pointer table), and say that the result is an upper bound: it is the room, not
+the size, unless the code's own end test or an allocation size settles it. Origin: re-metal-fatigue §677.
