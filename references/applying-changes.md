@@ -665,6 +665,19 @@ running — check whether each type you are about to write already exists — an
 bracket from something you re-pin after the fact into something that confirms your model of what
 the apply does.
 
+### A display name can hide the very change you made — compare type OBJECTS
+
+Measured (one 32-bit MSVC binary, 2026): two globals were typed as arrays of **explicitly sized** pointers —
+`PointerDataType(char, 4)`, which some printers spell `char *32[10]` — and a consumer that spells types could not
+handle them. Respelling them with the default pointer (`dtm.getPointer(char)`) is a real change, but
+`getDisplayName()` prints **both** as `char *[10]`. So the ledger's old and new types read identical, and every
+display-name check (re-assert, "did the type change?", a ledger-vs-program join) passes either way. The structural test
+is `Pointer.hasLanguageDependantLength()`: false for an explicit size, true for the default. Decide such a repair, and
+verify it afterwards, on the type object, and keep a positive control (here, the TEB fields Ghidra creates with explicit
+sizes) to show the probe can fire. The general rule: **before trusting a display-name comparison, ask whether the
+property you changed is part of the display name at all.** Creating `PointerDataType(T, 4)` on a 32-bit target is how
+the sized variant appears in the first place, so use `dtm.getPointer(T)` in appliers.
+
 ### An option's label and its description must make the same promise
 
 **Measured, and the failure is in the asking rather than the answering.** A census option was
