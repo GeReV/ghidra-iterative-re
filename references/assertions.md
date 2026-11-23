@@ -3295,3 +3295,18 @@ kept `void * this` (Ghidra derives a free `__thiscall` function's `this` from it
 you set), and the read-back compared the program with the object it had just set, so it passed. The quality gate
 then still failed the three on `void *this`. Re-assert against the plan row -- the decision -- and treat any write API
 that can substitute a value as one that will. Origin: re-metal-fatigue §649.
+
+## A bisect dial must change ONE thing -- check what else reads the set it filters
+
+Bisection names a culprit only if narrowing the range changes nothing except the range. In pcrecomp's hybrid
+runtime, a dial ran only the functions in an address range [LO,HI) as recompiled code. A bisect over that dial
+confidently blamed a six-byte import thunk that the trace showed was never called. The cause was that the scan
+deciding which vtable slots to reroute asked "is this a function start?" through the same lookup the dial filtered.
+So every narrowing also changed which slots were rerouted, and the bisect measured two variables at once. Their fix:
+the bisected component alone consults the dial's filter, and everything else reads the unfiltered set (a separate
+callback). Two checks follow. Before designing a dial, list every reader of the set it filters. Before believing a
+result, confirm the culprit was actually exercised (a trace hit, a call count). A culprit that never ran is the
+signature of a confounded dial. The same applies to any narrowing experiment in this skill: bisecting a plan by rows,
+rehearsing half a wave, or a canary run with sweeps excluded. If the subset can move a census, a population or a
+guard anywhere else, the experiment is not measuring the subset. Origin: external, pcrecomp (sp00nznet/pcrecomp,
+`docs/HYBRID.md` "The bisect that lied", from its Encarta 97 recompilation). Not measured in re-metal-fatigue.

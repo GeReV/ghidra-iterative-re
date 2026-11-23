@@ -3615,3 +3615,20 @@ long against two game-only censuses; the live listing's reference destinations p
 0x400 bytes on. Bound a datum by every referenced address and data unit in the program (code AND data references --
 the code-reference censuses cannot see a pointer table), and say that the result is an upper bound: it is the room, not
 the size, unless the code's own end test or an allocation size settles it. Origin: re-metal-fatigue §677.
+
+## A function catalog's false positives come in two kinds, and they need opposite fixes
+
+Before a function-creation round, or before trusting any catalog of entry points, score it against a reference and
+split its false positives before acting on them. An extra entry that lands INSIDE a function the reference knows is a
+*split*: one body entered at two addresses (a missed tail, an alternate entry, a funclet), and the fix is to merge it
+or keep it as a real secondary entry. An extra entry that lands outside EVERY known function is *invented*: data
+decoded as code, and the fix is to clear it. The two read alike as "false positive" and fixing one as the other
+does damage. Telling them apart needs the reference's function END addresses, not only its starts, so a start-only
+reference cannot make the split. In Ghidra, classify each candidate by whether an existing body contains it
+(`getFunctionContaining`) and whether anything references its bytes as data. A reference is ground truth only if it
+came from symbols (a linker map, a PDB). Anything else, including another tool's analysis, is a second opinion, and a
+disagreement means one of the two is wrong: look at which before quoting a precision figure. And score recall at
+all: a recovery tool reports what it found, never what it missed. Origin: external, pcrecomp (sp00nznet/pcrecomp,
+`docs/PIPELINE.md` "Phase 1b: Score the recovery", `tools/disasm/score_recovery.py`). There, the first scoring of a
+disassembler used on a dozen projects, against one project's linker map, found 7,331 real functions missing. They
+were tail-called methods that no CALL anywhere named. Not measured in re-metal-fatigue.
