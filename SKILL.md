@@ -164,14 +164,10 @@ them counted, and name them in the decided row's note. A narrowing that deletes 
 a green gate with a smaller denominator, and the next round cannot tell a rejected measurement
 from one that was never taken.
 
-**A CENSUS IS WHAT LICENSES A REPAIR — so when a round finds a defect, write the census and stop.**
-The rule above ("a mutation is approved against a census, to the row") cuts both ways: a round that
-discovers a defect and repairs it in the same breath has destroyed its own approval, because the
-only record of what the repair was supposed to do is the repair. Measured: a library defect was
-found, and the honest scope was a read-only probe that counted the consequences — 16 witness rows
-affected, 7 artifact rows with no other witness, one newly-decidable class size — registered as a
-gate so the repair round has to come back through it and cannot drift. Finding and fixing feels like
-one unit of work and is two, and the second one needs the first one's numbers to be checkable.
+**A census is what licenses a repair — so when a round finds a defect, write the census and stop.**
+Repairing in the same breath destroys the approval: the only record of what the repair was meant to
+do is the repair. The measured case: `references/harvesting-traps.md`, "A round that finds a defect
+writes the census and stops".
 
 ### Cascade is the stage that gets skipped — build a forcing function
 
@@ -205,33 +201,10 @@ how long any one agent context lives. Prefer many short executions inside one ro
 one long execution spanning several.
 
 **Parallel investigation buys REFUTATIONS, not just throughput — if the brief says "re-derive
-this yourself".** Measured: five read-only investigations ran at once on an offline corpus, and
-**three refuted their own brief**. Every brief carried the instruction to re-derive the handed-down
-facts rather than trust them, and every refutation came from an agent doing exactly that. The cost
-of a refuted round is one agent; the cost of an applied wrong premise is every round after it. Two
-rules follow, and the second applies to whoever is coordinating:
-
-- **An agent given a rule should test it OUTSIDE the set it was drawn from.** A coordinator handed
-  down *"a `.Layer` component implies the 16-byte vector; X/Y/Z alone implies the 12-byte one"*. It
-  calibrates 3 of 3 on the decided members — and one class registers X/Y/Z with no `.Layer` and
-  measures **16**, by an exact serialisation record. The agent measured the rule instead of
-  applying it, and reported the refutation. **A rule that only ever meets its calibration set has
-  not been tested, and the coordinator's rules are not exempt from that.**
-- **Spot-check each agent's load-bearing claim yourself.** One adjudication in the same wave rested
-  on numbers the producing tool itself prints a warning against believing, and it reached a code
-  comment before anyone caught it.
-- **Give ONE agent the job of testing the BRIEF, not a question inside it.** Every brief carries a
-  framing, and an agent working inside that framing answers its own question correctly and reports
-  success no matter how wrong the framing is. Measured: three investigations ran on a brief whose
-  headline was *"this denominator moves for one artifact row"*. Two answered their assigned questions
-  well; the third, whose whole job was the join the headline assumed, found the row moves **nothing**
-  — the consuming tool never consults that map. Without it the round would have shipped a no-op and
-  called it a result. The cheapest form of this is one line in one brief: *"the claim in the first
-  paragraph is the thing to test; report it refuted if it is."*
-- **And check the brief against the record it quotes.** In the same wave an agent correctly reported a
-  quoted table as inconsistent — because the coordinator had re-ordered the rows when writing the
-  brief. The source record was right. A refutation of your paraphrase is not a refutation of the
-  evidence, and recording it as one corrupts the file the next round reads.
+this yourself".** Have each agent test a handed-down rule outside the set it was drawn from,
+spot-check each agent's load-bearing claim, give one agent the job of testing the brief's own
+premise, and check the brief against the record it quotes. The measured cases:
+`references/harvesting-traps.md`, "Parallel investigation buys REFUTATIONS".
 
 **Quantify every round.** Emit a metrics row per checkpoint into an **append-only** file,
 with internal-consistency checks that **raise, not warn** (counts that must sum, sets that
@@ -252,32 +225,15 @@ checks you compile, is under "Emit a C header" in `references/applying-changes.m
 including why `DataTypeWriter` and not `CppExporter`, and why the emitted types must be
 fixed-width.**
 
-**Decide WHEN to apply an identification by fan-out, not by confidence.** The cost of
-applying a name is fixed — checkpoint, census, invariant bracket. The benefit scales with
-the number of call sites it makes readable. Measured: `fwrite` was recognised early in one
-session and then carried for several rounds as a *script constant*
-(`FWRITE = 0x004c4f2d`) rather than applied — which bought the analysis and threw away the
-decompilation. 224 serialisation bodies were read as `FUN_004c4f2d(...)` when they could
-have read `fwrite(...)`, and a committed signature would have propagated argument types
-into **951** call sites. That is this document's own central claim being ignored in
-practice: the database is an inference engine, and an identification held in a variable
-instead of applied changes nothing about what you see next. A single-call-site helper can
-wait for the batch; a high-fan-out leaf should be applied the moment it is recognised,
-*before* the sweep that depends on it is written. The half that batching gets right and
-is worth keeping: **record the identification durably the moment it is made**, in a
-constant or a note, even when the apply waits — one living only in the analyst's head does
-not survive the session.
+**Decide WHEN to apply an identification by fan-out, not by confidence.** The cost of an
+apply is fixed; the benefit scales with the call sites it makes readable. Apply a high-fan-out
+leaf the moment it is recognised, before the sweep that depends on it, and record every
+identification durably the moment it is made, even when its apply waits.
 
-**Applying a type is what makes a population SWEEPABLE, and that is the loop's payoff in the
-direction this file claims it runs.** Measured: an embedded class's unnamed cells could only be
-studied by hand-reading bodies, because nothing rendered them as members — one round read 22
-bodies and got three verdicts wrong. Once the struct was applied, the decompiler spelled every
-access `obj.Render.m_0x40`, and the *entire* program side became one grep over the exported
-decompilation: 147 attributable accesses across seven cells, function by function, in seconds.
-That is what turned a hand-read guess about one cell into a strong measured result (every write
-sets zero, every read is a non-zero test, so the missing writer must be in the other binary). **A
-cell you cannot sweep is a cell whose zero you cannot trust; applying the type is what buys the
-sweep.**
+**Applying a type is what makes a population SWEEPABLE** — once a struct is applied, its cells
+become one grep over the decompilation instead of a hand-read. A cell you cannot sweep is a cell
+whose zero you cannot trust. Both measured cases: `references/applying-changes.md`, under "What
+actually improves decompilation".
 
 **Apply in certainty order, never convenience order.** Ground truth from the binary
 first, then mechanical derivations from it, then inferences. A round that applies a guess
@@ -387,9 +343,6 @@ struct into another category — is in `references/applying-changes.md`.
 - **Non-returning functions**: if Ghidra doesn't know a function never returns, it
   disassembles the data after every call to it and corrupts the listing from there on. Check
   Error bookmarks; `FixupNoReturnFunctionsScript.java` lists candidates and repairs damage.
-  *(An earlier revision put "wreaks havoc" in quotation marks as if citing Ghidra's own text; a
-  scan of the shipped 12.1.2 tree — 817 plain files plus all 79 `*-src.zip` — found the phrase
-  in 0 files. The mechanism is confirmed by that script's header; the quotation was not.)*
 
 ### Checkpoint, and prove rollback works
 
@@ -423,19 +376,10 @@ Only the bottom three rows need poison tests. Spending the apparatus on reconnai
 not rigor, it is ceremony — and it trains you to skip the apparatus where it matters.
 
 The catalogue behind the bottom three rows is in two files:
-**`references/harvesting-traps.md`** (62 measured traps in reading evidence back out —
+**`references/harvesting-traps.md`** (the measured traps in reading evidence back out —
 self-harvest, blank censuses, skip counters, reach pricing, the byte-pattern engine) and
-**`references/assertions.md`** (53 on checks that cannot fire, cannot pass, or go inert
-under iteration). Read the one for the kind of round you are designing, not both.
-
----
-
-**The external oracle — the only check that is not the program grading itself — and the
-target-vs-host pointer width that breaks a header, a recompile-and-diff and a
-reimplementation in that order: `references/oracles-and-abi.md`. Dispatch recovery and
-C++ class mechanics: `references/cpp-abi.md`. Cascade triggers, the
-built-in-before-you-hand-roll table, driving Ghidra in library mode and the PyGhidra
-scripting rules: `references/api.md`.**
+**`references/assertions.md`** (checks that cannot fire, cannot pass, or go inert under
+iteration). Read the one for the kind of round you are designing, not both.
 
 ## Failure modes to design against
 
@@ -456,79 +400,24 @@ scripting rules: `references/api.md`.**
   **the round is not finished until the pattern has been swept.** Repairing the one case
   that surfaced it and writing the lesson down feels like closure and is not: the other
   occurrences are still producing confident numbers, and they will be believed precisely
-  because nothing about them looks wrong. Measured: a round found two such patterns, fixed
-  each for one class, wrote both up, and stopped; the sweep afterwards cost **one grep and
-  two artifact-side censuses** and returned three closed answers — eight more call sites, a
-  measured zero in the committed artifact, and a six-item list of what remained. That ratio
-  is why this is a rule and not a judgement call.
+  because nothing about them looks wrong. Three things make the sweep cheap:
+  **(a) ask what each occurrence FEEDS before asking how wrong it is** — read the consumer
+  before ranking severity; the same under-count is a silent bias where nothing checks it and a
+  loud false alarm where something does. **(b) Sweep the committed ARTIFACTS, not only the
+  scripts.** **(c) Bound what remains as a LIST WITH A DENOMINATOR, not as a worry.**
+- **Banking a find that WORKS.** The *success* direction of the same rule, and the half that
+  gets skipped, because a find that works feels finished. Every find owes two follow-ups:
+  **(a) GENERALIZE** — sweep for more instances and close with a denominator; a measured zero
+  stops the next round re-asking. **(b) MUTATE WITHOUT GENERALIZING** — vary exactly ONE term
+  (the offset, the operator, the witness kind, the artifact, the spelling of "unknown") and
+  re-run; the neighbouring variant is routinely a population the original query could not see.
+  A mutation is a new query, so calibrate it on its own; pick the variants a mechanism
+  predicts, and say which you did not ask for. **Before a sweep's zero is believed, ask which
+  spellings it cannot see** — the instrument's "cannot look here" reads exactly like the
+  binary's "nothing here."
 
-  Three things make the sweep cheap and worth doing every time:
-  **(a) ask what each occurrence FEEDS before asking how wrong it is** — the same
-  under-count is a silent bias where nothing checks the group, and a *loud false alarm*
-  where something does, and those need opposite responses. **This is the step that sweep
-  itself got wrong**: it found two applies splitting every function into a treatment and a
-  **control** group with the under-counting predicate, ranked them the round's most severe
-  finding on that basis, and had not opened the code that *consumes* the groups. Both
-  consumers were instrumented — one **raises** on any control stray (twice: post-apply and
-  post-cascade) and the other prints every stray under *"adjudicate, do not widen the
-  control group"* — and one of them had already gained two extra dependency routes by
-  exactly those gates firing. The severity claim was retracted the same day; what survived
-  was much weaker (the treatment *pool* is understated, so the apply's measured **reach**
-  is, not its soundness). One `sed` on the consumer would have caught it, and the reason it
-  was skipped is that *"contaminated control"* is a **satisfying** finding — which is
-  precisely when a claim needs its consumer read. **A rule written in the same round is not
-  a rule applied.**
-  **(b) sweep the committed ARTIFACTS, not only the scripts** — a wrong artifact poisons
-  every later round while a wrong script only wastes the next one, and the check is usually
-  a pure join against sizes or bounds you already have;
-  **(c) bound the remaining surface as a LIST WITH A DENOMINATOR, not as a worry** —
-  "6 open intervals out of 261 classes, here they are" is a backlog item somebody can
-  finish; "other classes might be affected" is not.
-- **Banking a find that WORKS.** The entry above is the *defect* direction of one rule; this is
-  the *success* direction, and it is the half that gets skipped — because a find that works
-  **feels finished**, where a defect nags. The instance is never the unit of work; the pattern
-  is. Before a round closes, every find owes two follow-ups, both cheap because the instrument
-  that produced the find already exists:
-
-  **(a) GENERALIZE** — does the realization name a broader pattern with more instances? Sweep
-  for them and close with a denominator. A measured zero is worth having: it stops the next
-  round re-asking.
-  **(b) MUTATE WITHOUT GENERALIZING** — vary exactly ONE term of the pattern and re-run.
-  `p->cell + 0x10` found something; ask for `p->cell + N` over every N. Then vary the
-  *operator*, the *witness kind*, the *artifact*, the *spelling of "unknown"*. The neighbouring
-  variant is routinely a separate population the original query could not see, and asking is
-  nearly free.
-
-  Measured in one session. A round found two cells whose type had been *read and written down
-  and never applied* — one with the answer sitting in the layout artifact's own `note` column
-  while its `ctype` stayed opaque. **Generalizing** it (join every artifact's `note` against
-  what is actually applied) returned **3 of 635**: small, honest, and now closed. **Mutating**
-  it instead paid better three times over — vary the *artifact*, and a sibling layout artifact
-  turned out to carry a pointer-dereference witness the first one's producer lacks (same
-  question, two artifacts, one rule, never compared); vary the *spelling of opacity*, and 3
-  candidate cells became **98 opaque blocks over 9,354 bytes**; then ask which of those repeat
-  at a constant stride, and a contiguous equal-width run exposes a **6-element array of a
-  372-byte record** that no query had been shaped to ask about. None of those was a
-  generalization of the original find. Each was one term changed.
-
-  Two traps while doing it.
-
-  **A mutation is a new query, so its result is a new claim**, not an extension of the find's
-  credibility. Calibrate it on its own — `references/assertions.md` and
-  `references/harvesting-traps.md` — or a confident sweep inherits authority it never earned.
-
-  **And the mutation space is combinatorial, so it needs DISCRETION, not enumeration.** A
-  disassembler will happily match `p->cell + N` for every immediate, and then `p->cell + reg`,
-  `p->cell + [reg]`, `p->cell + reg*scale`, the value copied to a local first, the value passed
-  as an argument and dereferenced in the callee. Enumerating that blindly buys noise and a large
-  bill. Pick the variants a *mechanism* predicts — if the find was "the cell is a pointer", the
-  variants worth asking for are the ones a pointer would produce — and say which you did not ask
-  for. The same combinatorics are why a *narrow* pattern is the more common failure: measured in
-  the same session, a hand-written regex for dereferences matched only `cell->` and cast forms,
-  so it found **1 witness body where the value-tracing witness found 161**, because the code
-  copies the cell to a local first. That near-refuted a correct finding. **Before a sweep's zero
-  is believed, ask which spellings it cannot see** — the instrument's "cannot look here" reads
-  exactly like the binary's "nothing here."
+  Both rules' measured cases: `references/harvesting-traps.md`, "Sweeping the pattern, and
+  mutating a find that works".
 - **Context rot** across long runs, producing inconsistent naming between functions
   analyzed early and late. Short scoped executions beat one monolithic session.
 - **A reproducible error is not evidence for your theory about its cause.** It is evidence

@@ -1164,6 +1164,37 @@ fact, and in code that resolves resources by name at start-up it is routinely mo
 than the callee. The same shape appears wherever a program interns strings to ids: resource
 managers, event systems, script bindings, message dispatch.
 
+## Parallel investigation buys REFUTATIONS, not just throughput — if the brief says "re-derive this yourself"
+
+*(Moved from `SKILL.md`, where the one-line rule stays.)* Measured: five read-only investigations
+ran at once on an offline corpus, and **three refuted their own brief**. Every brief carried the
+instruction to re-derive the handed-down facts rather than trust them, and every refutation came
+from an agent doing exactly that. The cost of a refuted round is one agent; the cost of an applied
+wrong premise is every round after it. The rules that follow, the last three for whoever is
+coordinating:
+
+- **An agent given a rule should test it OUTSIDE the set it was drawn from.** A coordinator handed
+  down *"a `.Layer` component implies the 16-byte vector; X/Y/Z alone implies the 12-byte one"*. It
+  calibrates 3 of 3 on the decided members — and one class registers X/Y/Z with no `.Layer` and
+  measures **16**, by an exact serialisation record. The agent measured the rule instead of
+  applying it, and reported the refutation. **A rule that only ever meets its calibration set has
+  not been tested, and the coordinator's rules are not exempt from that.**
+- **Spot-check each agent's load-bearing claim yourself.** One adjudication in the same wave rested
+  on numbers the producing tool itself prints a warning against believing, and it reached a code
+  comment before anyone caught it.
+- **Give ONE agent the job of testing the BRIEF, not a question inside it.** Every brief carries a
+  framing, and an agent working inside that framing answers its own question correctly and reports
+  success no matter how wrong the framing is. Measured: three investigations ran on a brief whose
+  headline was *"this denominator moves for one artifact row"*. Two answered their assigned questions
+  well; the third, whose whole job was the join the headline assumed, found the row moves **nothing**
+  — the consuming tool never consults that map. Without it the round would have shipped a no-op and
+  called it a result. The cheapest form of this is one line in one brief: *"the claim in the first
+  paragraph is the thing to test; report it refuted if it is."*
+- **And check the brief against the record it quotes.** In the same wave an agent correctly reported a
+  quoted table as inconsistent — because the coordinator had re-ordered the rows when writing the
+  brief. The source record was right. A refutation of your paraphrase is not a refutation of the
+  evidence, and recording it as one corrupts the file the next round reads.
+
 ---
 
 ## A pruning sweep is a reachability sweep, and reachability finds load-bearing things nobody can find
@@ -1479,6 +1510,60 @@ unexamined for months beside a document describing it.
 probe asking each of the others.** The lesson generalises by *what is being read* (byte runs,
 string data, symbol tables, relocation entries), not by which tool happened to expose it. The
 question is cheap and the alternative is a correct write-up that protects exactly one code path.
+
+## Sweeping the pattern, and mutating a find that works: the measured cases
+
+*(Moved from `SKILL.md`'s failure modes, where the two rules stay: "Fixing the instance and calling
+it a lesson" and "Banking a find that WORKS".)*
+
+**Fixing the instance.** A round found two patterns that had caused misses, fixed each for one
+class, wrote both up, and stopped. The sweep afterwards cost **one grep and two artifact-side
+censuses** and returned three closed answers — eight more call sites, a measured zero in the
+committed artifact, and a six-item list of what remained. That ratio is why sweeping is a rule and
+not a judgement call.
+
+**Ask what each occurrence FEEDS — the step that sweep itself got wrong.** It found two applies
+splitting every function into a treatment and a **control** group with the under-counting
+predicate, ranked them the round's most severe finding on that basis, and had not opened the code
+that *consumes* the groups. Both consumers were instrumented — one **raises** on any control stray
+(twice: post-apply and post-cascade) and the other prints every stray under *"adjudicate, do not
+widen the control group"* — and one of them had already gained two extra dependency routes by
+exactly those gates firing. The severity claim was retracted the same day; what survived was much
+weaker (the treatment *pool* is understated, so the apply's measured **reach** is, not its
+soundness). One `sed` on the consumer would have caught it, and the reason it was skipped is that
+*"contaminated control"* is a **satisfying** finding — which is precisely when a claim needs its
+consumer read. **A rule written in the same round is not a rule applied.** The same under-count is
+a silent bias where nothing checks the group and a *loud false alarm* where something does, and
+those need opposite responses.
+
+**Sweep the committed ARTIFACTS, not only the scripts:** a wrong artifact poisons every later round
+while a wrong script only wastes the next one, and the check is usually a pure join against sizes
+or bounds you already have. **Bound the remaining surface as a list with a denominator:** "6 open
+intervals out of 261 classes, here they are" is a backlog item somebody can finish; "other classes
+might be affected" is not.
+
+**Banking a find that works — generalize versus mutate, measured in one session.** A round found
+two cells whose type had been *read and written down and never applied* — one with the answer
+sitting in the layout artifact's own `note` column while its `ctype` stayed opaque.
+**Generalizing** it (join every artifact's `note` against what is actually applied) returned **3 of
+635**: small, honest, and now closed. **Mutating** it instead paid better three times over — vary
+the *artifact*, and a sibling layout artifact turned out to carry a pointer-dereference witness the
+first one's producer lacks (same question, two artifacts, one rule, never compared); vary the
+*spelling of opacity*, and 3 candidate cells became **98 opaque blocks over 9,354 bytes**; then ask
+which of those repeat at a constant stride, and a contiguous equal-width run exposes a **6-element
+array of a 372-byte record** that no query had been shaped to ask about. None of those was a
+generalization of the original find. Each was one term changed.
+
+**The mutation space is combinatorial, so it needs DISCRETION, not enumeration.** A disassembler
+will happily match `p->cell + N` for every immediate, and then `p->cell + reg`, `p->cell + [reg]`,
+`p->cell + reg*scale`, the value copied to a local first, the value passed as an argument and
+dereferenced in the callee. Enumerating that blindly buys noise and a large bill. Pick the variants
+a *mechanism* predicts — if the find was "the cell is a pointer", the variants worth asking for are
+the ones a pointer would produce — and say which you did not ask for. The same combinatorics are
+why a *narrow* pattern is the more common failure: measured in the same session, a hand-written
+regex for dereferences matched only `cell->` and cast forms, so it found **1 witness body where the
+value-tracing witness found 161**, because the code copies the cell to a local first. That
+near-refuted a correct finding.
 
 ## A guard on the CELL cannot compensate for a wrong POPULATION — and the cell guard is what hides it
 
@@ -3199,6 +3284,17 @@ before building anything. A second consumer-side fix is the signal that the firs
 wrong place.
 
 ---
+
+## A round that finds a defect writes the census and stops
+
+*(Moved from `SKILL.md`, where the one-line rule stays.)* A mutation is approved against a census,
+to the row, and that cuts both ways: a round that discovers a defect and repairs it in the same
+breath has destroyed its own approval, because the only record of what the repair was supposed to
+do is the repair. Measured: a library defect was found, and the honest scope was a read-only probe
+that counted the consequences — 16 witness rows affected, 7 artifact rows with no other witness,
+one newly-decidable class size — registered as a gate so the repair round has to come back through
+it and cannot drift. Finding and fixing feels like one unit of work and is two, and the second one
+needs the first one's numbers to be checkable.
 
 ## A CENSUS THAT LICENSES A REPAIR DOES NOT PRICE IT
 

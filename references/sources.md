@@ -55,6 +55,11 @@ default in 12.0 (with 3.0 deprecations), `SymbolicPropogator`'s recording defaul
 relying on any of them** — the same discipline as stamping evidence rows with a program
 version, applied to the tool.
 
+**A retracted quotation.** An earlier revision of `SKILL.md` put "wreaks havoc" (on
+non-returning functions) in quotation marks as if citing Ghidra's own text. A scan of the shipped
+12.1.2 tree — 817 plain files plus all 79 `*-src.zip` — found the phrase in 0 files. The mechanism
+is confirmed by `FixupNoReturnFunctionsScript.java`'s header; the quotation was not.
+
 **The project these notes came from moved to Ghidra 12.3-DEV** (master `d6192cb3f900`, 2026-09-22),
 to get a decompiler fix no release carried (GP-7167; see `applying-changes.md`, "A correct float
 return on a typed slot"). Claims marked as measured on 12.1.2 were NOT re-verified on 12.3. One API

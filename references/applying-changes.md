@@ -498,6 +498,34 @@ than of any one round. Record it where the size-keyed witness is documented, and
 rounds that lean on such a join to state the candidate count as a fraction rather than quoting it
 as if it were narrow.
 
+### Decide WHEN to apply an identification by fan-out, not by confidence
+
+*(Moved from `SKILL.md`, where the one-line rule stays.)* The cost of applying a name is fixed —
+checkpoint, census, invariant bracket. The benefit scales with the number of call sites it makes
+readable. Measured: `fwrite` was recognised early in one session and then carried for several
+rounds as a *script constant* (`FWRITE = 0x004c4f2d`) rather than applied — which bought the
+analysis and threw away the decompilation. 224 serialisation bodies were read as
+`FUN_004c4f2d(...)` when they could have read `fwrite(...)`, and a committed signature would have
+propagated argument types into **951** call sites. That is the skill's central claim being ignored
+in practice: the database is an inference engine, and an identification held in a variable instead
+of applied changes nothing about what you see next. A single-call-site helper can wait for the
+batch; a high-fan-out leaf should be applied the moment it is recognised, *before* the sweep that
+depends on it is written. The half that batching gets right and is worth keeping: **record the
+identification durably the moment it is made**, in a constant or a note, even when the apply waits
+— one living only in the analyst's head does not survive the session.
+
+### Applying a type is what makes a population SWEEPABLE
+
+*(Moved from `SKILL.md`, where the one-line rule stays.)* Measured: an embedded class's unnamed
+cells could only be studied by hand-reading bodies, because nothing rendered them as members — one
+round read 22 bodies and got three verdicts wrong. Once the struct was applied, the decompiler
+spelled every access `obj.Render.m_0x40`, and the *entire* program side became one grep over the
+exported decompilation: 147 attributable accesses across seven cells, function by function, in
+seconds. That is what turned a hand-read guess about one cell into a strong measured result (every
+write sets zero, every read is a non-zero test, so the missing writer must be in the other binary).
+**A cell you cannot sweep is a cell whose zero you cannot trust; applying the type is what buys the
+sweep.**
+
 ## Before reverting a raised apply, establish WHICH SIDE IS AHEAD
 
 The standing repair for an apply that raised is *do not promote its output — revert the artifacts it
