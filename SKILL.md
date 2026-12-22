@@ -90,9 +90,9 @@ needs a script rather than a tool call, and **read-only witnesses**, i.e. which 
 `PseudoDisassembler`, `FillOutStructureHelper` and the byte-pattern engine can be driven
 without writing to the program, each with its measured calibration.
 
-**New lessons go in the reference file for their kind, not here.** This file went to 3,029
-lines by accretion, at which point the rules that bind *every* round were no longer findable
-among the ones that bind a particular kind of round.
+**New lessons go in the reference file for their kind, not here.** When catalogue material
+accretes in this file, the rules that bind *every* round stop being findable among the ones
+that bind a particular kind of round.
 
 ---
 
@@ -114,7 +114,7 @@ how wildly yields differ, and because the *zeros* are the instructive entries.
 
 | Source | Test | Example yield (one 1999 MSVC/x86 retail binary) |
 |---|---|---|
-| MSVC RTTI | strings `.?AV`, `type_info` | **0** — `/GR-`, and no typed EH either (see item 9) |
+| MSVC RTTI | strings `.?AV`, `type_info` | **0** — `/GR-`, and no typed EH either (see item 9 in `references/game-recon.md`) |
 | Exported vftable symbols | strings `??_7` | **14** authoritative class→vtable pairs |
 | Virtual / multiple inheritance | strings `??_8`, `??_9`; mangled access chars `G/H/O/P/W/X` | **0** by both tests — plain single inheritance, two independent ways |
 | Mangled export symbols | count symbols starting `?` | **981**, carrying class + virtualness + full signature |
@@ -131,9 +131,8 @@ how wildly yields differ, and because the *zeros* are the instructive entries.
 
 Record every result, including the zeros, and distinguish **measured-zero** ("searched,
 absent") from **not-yet-run**. Conflating those is how a project convinces itself a source
-was exhausted when it was never tried — and note that four rows above read "not yet run" for
-several revisions of this document *after* the project had measured them, which is the same
-failure pointed the other way: a stale "unknown" reads as an opportunity forever.
+was exhausted when it was never tried. A stale "not yet run" is the same failure pointed the
+other way: it reads as an opportunity forever, so update the entry as soon as you measure it.
 
 ---
 
